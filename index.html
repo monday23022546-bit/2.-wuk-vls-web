@@ -116,6 +116,17 @@
           <input type="text" id="character_name" required placeholder="ระบุชื่อ - นามสกุลตัวละคร" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
         </div>
 
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label for="mc_id" class="block text-sm text-slate-300 mb-1">ID มายคราฟ (ชื่อในเกม) *</label>
+            <input type="text" id="mc_id" required maxlength="16" pattern="[A-Za-z0-9_]{3,16}" title="ตัวอักษรภาษาอังกฤษ ตัวเลข หรือ _ 3-16 ตัว" placeholder="เช่น Steve_123" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
+          </div>
+          <div>
+            <label for="origins" class="block text-sm text-slate-300 mb-1">Origins (เผ่า) *</label>
+            <input type="text" id="origins" required maxlength="40" placeholder="เช่น Elytrian, Merling" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
+          </div>
+        </div>
+
         <div>
           <label class="block text-sm text-slate-300 mb-1">ประวัติตัวละคร & การทดสอบโรลเพลย์ *</label>
           <textarea id="roleplay_answer" rows="4" required placeholder="อธิบายปูมหลังตัวละคร และแนวทางการรับมือเมื่อเจอสถานการณ์คับขัน..." class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none"></textarea>
@@ -218,6 +229,16 @@
           <div>
             <label for="slip_character_name" class="block text-sm text-slate-300 mb-1">ชื่อตัวละคร *</label>
             <input type="text" id="slip_character_name" required maxlength="100" placeholder="ชื่อ - นามสกุลตัวละคร" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="slip_mc_id" class="block text-sm text-slate-300 mb-1">ID มายคราฟ *</label>
+              <input type="text" id="slip_mc_id" required maxlength="16" pattern="[A-Za-z0-9_]{3,16}" title="ตัวอักษรภาษาอังกฤษ ตัวเลข หรือ _ 3-16 ตัว" placeholder="เช่น Steve_123" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
+            </div>
+            <div>
+              <label for="slip_origins" class="block text-sm text-slate-300 mb-1">Origins (เผ่า) *</label>
+              <input type="text" id="slip_origins" required maxlength="40" placeholder="เช่น Elytrian" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
+            </div>
           </div>
           <div>
             <label for="slip_file" class="block text-sm text-slate-300 mb-1">แนบรูปสลิปโอนเงิน *</label>
@@ -365,6 +386,15 @@
           <div id="managePagesList" class="space-y-2 pt-2 border-t border-slate-800"></div>
         </div>
 
+        <!-- ส่วนที่ 5.5: ตรวจสลิปและอนุมัติ (Admin & CEO) -->
+        <div class="bg-slate-900/70 p-5 rounded-xl border border-amber-500/40 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="text-base font-bold text-amber-300">🧾 สลิปรอตรวจ</h3>
+            <span id="pendingSlipCount" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">0 รายการ</span>
+          </div>
+          <div id="pendingSlipList" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </div>
+
         <!-- ส่วนที่ 6: รายชื่อผู้สมัคร ตรวจโรล เรียกคิว และแจ้งจ่ายไวลิสค่าเทอม 1 -->
         <div>
           <h3 class="text-base font-bold text-white mb-3">📋 รายชื่อผู้สมัคร ระบบเรียกคิว และแจ้งชำระค่าเทอม 1</h3>
@@ -374,6 +404,16 @@
     </section>
 
   </main>
+
+  <dialog id="slipViewer" aria-label="ดูรูปสลิปขนาดเต็ม" class="bg-transparent p-0 max-w-3xl w-full backdrop:bg-black/80">
+    <div class="flex flex-col gap-3 p-4 bg-slate-950 border border-slate-700 rounded-2xl">
+      <div class="flex items-center justify-between gap-3">
+        <span id="slipViewerTitle" class="text-sm font-bold text-white"></span>
+        <button type="button" onclick="document.getElementById('slipViewer').close()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs text-slate-200">ปิด</button>
+      </div>
+      <img id="slipViewerImg" src="" alt="รูปสลิปโอนเงินขนาดเต็ม" class="w-full max-h-[80vh] object-contain rounded-lg bg-white">
+    </div>
+  </dialog>
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
@@ -566,6 +606,7 @@
         if (currentUserId) {
           renderAdminManagement();
           renderAdminList(allApplicants);
+          renderPendingSlips();
           fillMainPageEditors();
         }
         if (manual) showToast("🔄 ซิงค์ข้อมูลล่าสุดเรียบร้อย");
@@ -584,13 +625,15 @@
       btn.disabled = true;
       btn.innerText = "กำลังส่งข้อมูล...";
 
+      const mcId = document.getElementById('mc_id').value.trim();
+      const origins = document.getElementById('origins').value.trim();
       await fetch(GOOGLE_SCRIPT_URL, {
         method: "POST",
         body: JSON.stringify({
           action: "register",
           discord_id: document.getElementById('discord_id').value.trim(),
           discord_name: document.getElementById('discord_name').value.trim(),
-          character_name: document.getElementById('character_name').value.trim(),
+          character_name: `${document.getElementById('character_name').value.trim()} [MC: ${mcId} | Origins: ${origins}]`,
           roleplay_answer: document.getElementById('roleplay_answer').value.trim()
         })
       });
@@ -614,6 +657,7 @@
         if (item['สถานะ'] === 'จ่ายค่าเทอม 1 แล้ว') badgeColor = "bg-cyan-500/20 text-cyan-300 border border-cyan-500/40";
         if (item['สถานะ'] === 'กำลังเรียกสัมภาษณ์') badgeColor = "bg-indigo-600/30 text-indigo-200 border border-indigo-400 animate-pulse";
         if (item['สถานะ'] === 'ไม่ผ่าน') badgeColor = "bg-rose-500/20 text-rose-300 border border-rose-500/30";
+        if (item['สถานะ'] === 'รอตรวจสลิป') badgeColor = "bg-amber-500/20 text-amber-200 border border-amber-400/50";
 
         return `
           <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-3 transition">
@@ -622,7 +666,7 @@
                 <span class="text-xs font-bold bg-slate-800 px-2 py-0.5 rounded accent-text">คิวที่ #${idx + 1}</span>
                 <h3 class="font-bold text-white text-lg">${item['ชื่อตัวละคร'] || '-'}</h3>
               </div>
-              <p class="text-xs text-slate-400 mt-1">Discord: ${item['ชื่อในดิสคอร์ด']} | นัดสัมภาษณ์: <span class="accent-text">${item['เวลานัดสัมภาษณ์'] || '-'}</span></p>
+              <p class="text-xs text-slate-400 mt-1">Discord: ${item['ชื่อในดิสคอร์ด']} | นัดสัมภาษณ์: <span class="accent-text">${escapeHtml(parseSlipField(item['เวลานัดสัมภาษณ์']).time || '-')}</span></p>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-bold ${badgeColor}">${item['สถานะ']}</span>
           </div>
@@ -648,6 +692,7 @@
         if (inputId !== CEO_ID) document.getElementById('ceoAdminManager').classList.add('hidden');
         renderAdminManagement();
         renderAdminList(allApplicants);
+        renderPendingSlips();
         fillMainPageEditors(true);
         showToast("🔓 เข้าสู่ระบบหลังบ้านสำเร็จ");
       } else {
@@ -782,7 +827,7 @@
         <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 space-y-3">
           <div>
             <h4 class="font-bold text-white">${item['ชื่อตัวละคร']} <span class="text-xs font-normal text-slate-400">(${item['ชื่อในดิสคอร์ด']} / ID: ${item['Discord_ID']})</span></h4>
-            <p class="text-xs text-slate-400">สถานะ: <strong class="accent-text">${item['สถานะ']}</strong> | นัดหมาย: ${item['เวลานัดสัมภาษณ์']}</p>
+            <p class="text-xs text-slate-400">สถานะ: <strong class="accent-text">${item['สถานะ']}</strong> | นัดหมาย: ${escapeHtml(parseSlipField(item['เวลานัดสัมภาษณ์']).time || '-')}</p>
           </div>
           <div class="bg-slate-950 p-3 rounded-lg text-xs text-slate-300 border border-slate-800">${item['คำตอบโรลเพลย์']}</div>
           <div class="flex flex-wrap gap-2">
@@ -828,6 +873,84 @@
     async function confirmWhitelistPayment(rowNumber, discordId, discordName, charName) {
       if (!confirm(`ยืนยันการจ่ายไวลิสของ "${discordName} (${charName})" และส่งประกาศเข้าห้อง Discord เซิร์ฟเวอร์?`)) return;
       await updateApplicant(rowNumber, "จ่ายค่าเทอม 1 แล้ว", discordId, discordName, charName, "server_payment", "");
+    }
+
+    // ===== สลิปพ่วงอยู่ในช่อง "เวลานัดสัมภาษณ์" เดิม: "<เวลาเดิม> ||SLIP|| {json}" =====
+    const SLIP_MARKER = " ||SLIP|| ";
+    const SLIP_STATUS_PENDING = "รอตรวจสลิป";
+
+    function parseSlipField(value) {
+      const raw = String(value ?? '');
+      const idx = raw.indexOf(SLIP_MARKER.trim());
+      if (idx === -1) return { time: raw, slip: null };
+      const time = raw.slice(0, idx).trim();
+      const slip = safeParse(raw.slice(idx + SLIP_MARKER.trim().length).trim(), null);
+      return { time, slip };
+    }
+
+    function isSafeSlipImage(src) {
+      return /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(String(src || ''));
+    }
+
+    function findApplicantByRow(rowNumber) {
+      return allApplicants.find(a => Number(a.rowNumber) === Number(rowNumber));
+    }
+
+    function renderPendingSlips() {
+      const pending = allApplicants.filter(a => a['สถานะ'] === SLIP_STATUS_PENDING);
+      document.getElementById('pendingSlipCount').innerText = `${pending.length} รายการ`;
+      const container = document.getElementById('pendingSlipList');
+      if (pending.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 lg:col-span-2">ไม่มีสลิปที่รอตรวจในขณะนี้</p>`;
+        return;
+      }
+      container.innerHTML = pending.map(item => {
+        const { slip } = parseSlipField(item['เวลานัดสัมภาษณ์']);
+        const img = slip && isSafeSlipImage(slip.img) ? slip.img : '';
+        const row = Number(item.rowNumber);
+        return `
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex gap-4">
+            ${img
+              ? `<button type="button" onclick="openSlipViewer(${row})" class="shrink-0 w-24 h-32 rounded-lg overflow-hidden border border-slate-700 bg-white" aria-label="ดูสลิปของ ${escapeHtml(item['ชื่อตัวละคร'])} ขนาดเต็ม"><img src="${img}" alt="" class="w-full h-full object-cover"></button>`
+              : `<div class="shrink-0 w-24 h-32 rounded-lg border border-dashed border-slate-700 flex items-center justify-center text-xs text-slate-500 text-center p-2">ไม่พบรูปสลิป</div>`}
+            <div class="flex flex-col gap-2 min-w-0 flex-1">
+              <h4 class="font-bold text-white text-sm text-pretty">${escapeHtml(item['ชื่อตัวละคร'])}</h4>
+              <p class="text-xs text-slate-400 leading-relaxed break-all">
+                Discord: ${escapeHtml(item['ชื่อในดิสคอร์ด'])} (${escapeHtml(item['Discord_ID'])})<br>
+                ${slip ? `MC: ${escapeHtml(slip.mc)} | Origins: ${escapeHtml(slip.origins)}<br>แจ้งเมื่อ: ${escapeHtml(slip.at ? new Date(slip.at).toLocaleString('th-TH') : '-')}` : ''}
+              </p>
+              <div class="flex flex-wrap gap-2 mt-auto">
+                <button type="button" onclick="approveSlip(${row})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold">✅ อนุมัติสลิป (จ่ายค่าเทอม 1 แล้ว)</button>
+                <button type="button" onclick="rejectSlip(${row})" class="px-3 py-1.5 bg-rose-600/20 text-rose-300 border border-rose-500/30 rounded-lg text-xs font-semibold">❌ สลิปไม่ถูกต้อง</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openSlipViewer(rowNumber) {
+      const item = findApplicantByRow(rowNumber);
+      const { slip } = parseSlipField(item?.['เวลานัดสัมภาษณ์']);
+      if (!slip || !isSafeSlipImage(slip.img)) return showToast("❌ ไม่พบรูปสลิป");
+      document.getElementById('slipViewerTitle').innerText = `สลิปของ ${item['ชื่อตัวละคร']}`;
+      document.getElementById('slipViewerImg').src = slip.img;
+      document.getElementById('slipViewer').showModal();
+    }
+
+    async function approveSlip(rowNumber) {
+      const item = findApplicantByRow(rowNumber);
+      if (!item) return showToast("❌ ไม่พบรายการนี้ ลองซิงค์ข้อมูลใหม่");
+      if (!confirm(`อนุมัติสลิปของ "${item['ชื่อตัวละคร']}" และประกาศลงห้อง Discord ว่าจ่ายค่าเทอม 1 แล้ว?`)) return;
+      await updateApplicant(rowNumber, "จ่ายค่าเทอม 1 แล้ว", String(item['Discord_ID']), String(item['ชื่อในดิสคอร์ด']), String(item['ชื่อตัวละคร']), "server_payment", "");
+    }
+
+    async function rejectSlip(rowNumber) {
+      const item = findApplicantByRow(rowNumber);
+      if (!item) return showToast("❌ ไม่พบรายการนี้ ลองซิงค์ข้อมูลใหม่");
+      if (!confirm(`ตีกลับสลิปของ "${item['ชื่อตัวละคร']}" และแจ้งผู้สมัครทาง DM ให้ส่งใหม่?`)) return;
+      const msg = "⚠️ **สลิปโอนเงินของคุณยังไม่ผ่านการตรวจสอบ** กรุณาตรวจสอบยอดเงินและแนบสลิปใหม่ในหน้าชำระเงินของเว็บไซต์ 𝓦.𝓤.𝓚 ⱽ·ᴸ·ˢ";
+      await updateApplicant(rowNumber, "สลิปไม่ผ่าน", String(item['Discord_ID']), String(item['ชื่อในดิสคอร์ด']), String(item['ชื่อตัวละคร']), "dm", msg);
     }
 
     // ===== หน้าเมนูหลัก: Lore / Showcase / Payment =====
@@ -1004,7 +1127,8 @@
 
     // ===== ระบบแจ้งโอนเงินและแนบสลิป -> Discord =====
     const MAX_SLIP_SOURCE_BYTES = 10 * 1024 * 1024;
-    const MAX_SLIP_DATAURL_CHARS = 3_500_000;
+    // Google Sheets เก็บได้สูงสุด 50,000 ตัวอักษรต่อช่อง จึงต้องย่อให้เล็กพอพร้อมเผื่อข้อมูลอื่นในช่องเดียวกัน
+    const MAX_SLIP_DATAURL_CHARS = 42_000;
 
     function loadImageFromFile(file) {
       return new Promise((resolve, reject) => {
@@ -1016,12 +1140,11 @@
       });
     }
 
-    // ย่อขนาดสลิปก่อนส่ง เพื่อไม่ให้เกินขีดจำกัดขนาด request ของ Vercel (~4.5MB)
     async function compressSlip(file) {
       const img = await loadImageFromFile(file);
-      let maxDim = 1600;
-      let quality = 0.85;
-      for (let attempt = 0; attempt < 5; attempt++) {
+      let maxDim = 1000;
+      let quality = 0.7;
+      for (let attempt = 0; attempt < 10; attempt++) {
         const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(img.naturalWidth * scale);
@@ -1032,8 +1155,8 @@
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         const dataUrl = canvas.toDataURL('image/jpeg', quality);
         if (dataUrl.length <= MAX_SLIP_DATAURL_CHARS) return dataUrl;
-        maxDim = Math.round(maxDim * 0.8);
-        quality = Math.max(0.5, quality - 0.1);
+        maxDim = Math.round(maxDim * 0.85);
+        quality = Math.max(0.35, quality - 0.05);
       }
       throw new Error("ไฟล์สลิปใหญ่เกินไป กรุณาลองใช้รูปที่เล็กลง");
     }
@@ -1053,10 +1176,14 @@
       e.preventDefault();
       const discordId = document.getElementById('slip_discord_id').value.trim();
       const characterName = document.getElementById('slip_character_name').value.trim();
+      const mcId = document.getElementById('slip_mc_id').value.trim();
+      const origins = document.getElementById('slip_origins').value.trim();
       const file = document.getElementById('slip_file').files[0];
 
       if (!/^\d{17,20}$/.test(discordId)) return showToast("⚠️ Discord ID ต้องเป็นตัวเลข 17-20 หลัก");
       if (!characterName) return showToast("⚠️ กรุณากรอกชื่อตัวละคร");
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(mcId)) return showToast("⚠️ ID มายคราฟไม่ถูกต้อง");
+      if (!origins) return showToast("⚠️ กรุณากรอก Origins");
       if (!file) return showToast("⚠️ กรุณาแนบรูปสลิปโอนเงิน");
       if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) return showToast("⚠️ รองรับเฉพาะไฟล์ JPG, PNG, WEBP");
       if (file.size > MAX_SLIP_SOURCE_BYTES) return showToast("⚠️ ไฟล์ต้องมีขนาดไม่เกิน 10MB");
@@ -1065,16 +1192,45 @@
       btn.disabled = true;
       btn.innerText = "กำลังส่งสลิป...";
       try {
+        await loadData();
+        const applicant = allApplicants.filter(a => String(a['Discord_ID']).trim() === discordId).pop();
+        if (!applicant) throw new Error("ไม่พบใบสมัครของ Discord ID นี้ กรุณาลงทะเบียนก่อนแจ้งโอน");
+        if (applicant['สถานะ'] === 'จ่ายค่าเทอม 1 แล้ว') throw new Error("รายการนี้ได้รับการอนุมัติค่าเทอม 1 แล้ว");
+
         const slipImage = await compressSlip(file);
-        const res = await fetch("/api/send-dm", {
+        const { time } = parseSlipField(applicant['เวลานัดสัมภาษณ์']);
+        const slipRecord = { mc: mcId, origins, name: characterName, at: new Date().toISOString(), img: slipImage };
+
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "update",
+            rowNumber: applicant.rowNumber,
+            status: SLIP_STATUS_PENDING,
+            interview_time: `${time || '-'}${SLIP_MARKER}${JSON.stringify(slipRecord)}`
+          })
+        });
+
+        const dmRes = await fetch("/api/send-dm", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "payment_slip", discordId, characterName, slipImage })
+          body: JSON.stringify({
+            discordId: CEO_ID,
+            discordName: "CEO",
+            characterName: "CEO",
+            messageText:
+              `🧾 **มีสลิปแจ้งโอนค่าเทอม 1 ใหม่ — รอตรวจ**\n\n` +
+              `ผู้แจ้ง: <@${discordId}> (\`${discordId}\`)\n` +
+              `ตัวละคร: **${characterName}**\n` +
+              `ID มายคราฟ: \`${mcId}\`\nOrigins: **${origins}**\n` +
+              `สถานะในชีต: **${SLIP_STATUS_PENDING}**\n\n` +
+              `ดูรูปสลิปและกดอนุมัติได้ที่หน้าหลังบ้าน: ${location.origin}`
+          })
         });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.success) throw new Error(data.error || "ส่งสลิปไม่สำเร็จ");
+        if (!dmRes.ok) console.error("CEO DM failed", await dmRes.text().catch(() => ""));
 
-        showToast("✅ แจ้งโอนเงินเรียบร้อย ทีมงานได้รับสลิปแล้ว!");
+        showToast("✅ แจ้งโอนเงินเรียบร้อย รอทีมงานตรวจสลิป");
+        loadData();
         document.getElementById('slipForm').reset();
         document.getElementById('slip_file').dispatchEvent(new Event('change'));
       } catch (err) {
