@@ -52,6 +52,9 @@
     <div class="flex flex-wrap items-center gap-2 text-sm">
       <button onclick="showTab('register')" class="px-3 py-2 rounded-lg hover:bg-white/10 font-semibold transition">ลงทะเบียน</button>
       <button onclick="showTab('queue')" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-300 transition">เช็กสถานะคิว</button>
+      <button onclick="showTab('lore')" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-300 transition">เนื้อเรื่อง</button>
+      <button onclick="showTab('showcase')" class="px-3 py-2 rounded-lg hover:bg-white/10 text-slate-300 transition">โปรโมต</button>
+      <button onclick="showTab('payment')" class="px-3 py-2 rounded-lg hover:bg-white/10 accent-text font-semibold transition">ชำระเงิน</button>
       <div id="dynamicNavMenu" class="flex flex-wrap gap-2"></div>
       <button onclick="showTab('admin')" class="px-3 py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 transition">หลังบ้าน (CEO/Admin)</button>
     </div>
@@ -145,6 +148,90 @@
       <div id="customPageContent" class="text-slate-200 whitespace-pre-line leading-relaxed"></div>
     </section>
 
+    <!-- TAB: เนื้อเรื่อง (Lore) -->
+    <section id="tab-lore" class="hidden glass main-card rounded-2xl overflow-hidden">
+      <img id="loreCover" src="" alt="" class="hidden w-full max-h-96 object-cover border-b border-slate-700">
+      <div class="p-6 md:p-8 flex flex-col gap-3">
+        <span class="text-xs uppercase tracking-wider accent-text font-bold">Lore · เนื้อเรื่อง</span>
+        <h2 id="loreTitle" class="text-2xl md:text-3xl font-bold text-white text-balance"></h2>
+        <p id="loreSubtitle" class="text-slate-400 text-pretty"></p>
+        <div id="loreContent" class="text-slate-200 whitespace-pre-line leading-relaxed pt-3 border-t border-slate-800"></div>
+      </div>
+    </section>
+
+    <!-- TAB: โฆษณา / โปรโมต (Showcase) -->
+    <section id="tab-showcase" class="hidden glass main-card rounded-2xl p-6 md:p-8 flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <span class="text-xs uppercase tracking-wider accent-text font-bold">Showcase · โปรโมต</span>
+        <h2 id="showcaseTitle" class="text-2xl md:text-3xl font-bold text-white text-balance"></h2>
+        <p id="showcaseDesc" class="text-slate-400 whitespace-pre-line leading-relaxed"></p>
+      </div>
+      <div id="showcaseGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- TAB: ชำระเงิน & แจ้งสลิป (Payment & Slip) -->
+    <section id="tab-payment" class="hidden glass main-card rounded-2xl p-6 md:p-8 flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <span class="text-xs uppercase tracking-wider accent-text font-bold">Payment · ชำระค่าเทอม 1</span>
+        <h2 class="text-2xl md:text-3xl font-bold text-white text-balance">ชำระเงินและแจ้งโอน</h2>
+        <p id="payNote" class="text-slate-400 whitespace-pre-line leading-relaxed"></p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- ข้อมูลบัญชี -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-5 flex flex-col gap-4">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-xs text-slate-400">ยอดที่ต้องชำระ</span>
+            <span id="payAmount" class="text-2xl font-bold accent-text"></span>
+          </div>
+          <div class="flex flex-col gap-1 border-t border-slate-800 pt-4">
+            <span class="text-xs text-slate-400">ธนาคาร</span>
+            <span id="payBankName" class="text-white font-semibold"></span>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-slate-400">เลขบัญชี</span>
+            <div class="flex items-center justify-between gap-2">
+              <span id="payAccountNumber" class="text-lg font-mono text-white tracking-wider"></span>
+              <button type="button" onclick="copyText('payAccountNumber')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs text-slate-200 border border-slate-700">คัดลอก</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <span class="text-xs text-slate-400">ชื่อบัญชี</span>
+            <span id="payAccountName" class="text-white"></span>
+          </div>
+          <div id="payPromptpayRow" class="flex flex-col gap-1">
+            <span class="text-xs text-slate-400">พร้อมเพย์ (PromptPay)</span>
+            <div class="flex items-center justify-between gap-2">
+              <span id="payPromptpay" class="text-lg font-mono text-white tracking-wider"></span>
+              <button type="button" onclick="copyText('payPromptpay')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs text-slate-200 border border-slate-700">คัดลอก</button>
+            </div>
+          </div>
+          <img id="payQr" src="" alt="QR Code สำหรับสแกนชำระเงิน" class="hidden w-full max-w-64 mx-auto rounded-xl bg-white p-2">
+        </div>
+
+        <!-- ฟอร์มแจ้งโอน -->
+        <form id="slipForm" class="flex flex-col gap-4">
+          <div>
+            <label for="slip_discord_id" class="block text-sm text-slate-300 mb-1">Discord ID (ตัวเลข 17-20 หลัก) *</label>
+            <input type="text" id="slip_discord_id" required inputmode="numeric" pattern="\d{17,20}" placeholder="เช่น 1368003157040566404" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
+          </div>
+          <div>
+            <label for="slip_character_name" class="block text-sm text-slate-300 mb-1">ชื่อตัวละคร *</label>
+            <input type="text" id="slip_character_name" required maxlength="100" placeholder="ชื่อ - นามสกุลตัวละคร" class="w-full bg-slate-950/90 border border-slate-700 rounded-lg px-4 py-2.5 text-white focus:outline-none">
+          </div>
+          <div>
+            <label for="slip_file" class="block text-sm text-slate-300 mb-1">แนบรูปสลิปโอนเงิน *</label>
+            <input type="file" id="slip_file" required accept="image/png,image/jpeg,image/webp" class="w-full text-sm text-slate-300 bg-slate-950/90 border border-slate-700 rounded-lg px-3 py-2 file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-slate-800 file:text-slate-200 cursor-pointer">
+            <p class="text-xs text-slate-500 mt-1">รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 10MB</p>
+          </div>
+          <img id="slipPreview" src="" alt="ตัวอย่างสลิปที่เลือก" class="hidden w-full max-h-80 object-contain rounded-xl border border-slate-700 bg-slate-950">
+          <button type="submit" id="slipSubmitBtn" class="w-full accent-bg hover:opacity-90 text-white font-bold py-3 rounded-xl transition shadow-lg disabled:opacity-60">
+            ยืนยันการแจ้งโอนเงิน
+          </button>
+        </form>
+      </div>
+    </section>
+
     <!-- TAB 3: หลังบ้าน Admin / CEO -->
     <section id="tab-admin" class="hidden glass main-card rounded-2xl p-6 md:p-8">
       <div id="adminLoginBox" class="max-w-md mx-auto text-center py-6">
@@ -219,6 +306,52 @@
           </div>
         </div>
 
+        <!-- ส่วนที่ 4.1: แก้ไขหน้าเนื้อเรื่อง (Lore) -->
+        <div id="loreEditor" class="bg-slate-900/70 p-5 rounded-xl border border-sky-500/30 flex flex-col gap-3">
+          <h3 class="text-sm font-bold text-sky-400">📖 แก้ไขหน้าเนื้อเรื่อง (Lore)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input type="text" id="loreTitleInput" placeholder="หัวข้อเนื้อเรื่อง" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            <input type="text" id="loreImageInput" placeholder="ลิงก์รูปภาพปก (ไม่ใส่ก็ได้)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+          </div>
+          <input type="text" id="loreSubtitleInput" placeholder="คำโปรย / บรรยายสั้น" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+          <textarea id="loreContentInput" rows="6" placeholder="เนื้อเรื่องทั้งหมด (ขึ้นบรรทัดใหม่ได้)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+          <button onclick="saveLoreConfig()" class="self-start px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-sm font-semibold">💾 บันทึกหน้าเนื้อเรื่อง</button>
+        </div>
+
+        <!-- ส่วนที่ 4.2: แก้ไขหน้าโปรโมต (Showcase) -->
+        <div id="showcaseEditor" class="bg-slate-900/70 p-5 rounded-xl border border-pink-500/30 flex flex-col gap-3">
+          <h3 class="text-sm font-bold text-pink-400">📣 แก้ไขหน้าโฆษณา / โปรโมต (Showcase)</h3>
+          <input type="text" id="showcaseTitleInput" placeholder="หัวข้อหน้าโปรโมต" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+          <textarea id="showcaseDescInput" rows="3" placeholder="คำอธิบายหน้าโปรโมต" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+          <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+            <span class="text-xs text-slate-400">เพิ่มการ์ดโปรโมต</span>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input type="text" id="scItemTitleInput" placeholder="ชื่อการ์ด" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+              <input type="text" id="scItemImageInput" placeholder="ลิงก์รูปภาพ" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+              <input type="text" id="scItemCaptionInput" placeholder="คำบรรยาย" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+              <input type="text" id="scItemLinkInput" placeholder="ลิงก์ปุ่ม (ไม่ใส่ก็ได้)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            </div>
+            <button onclick="addShowcaseItem()" class="self-start px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-pink-300 border border-pink-500/30 rounded-lg text-xs font-semibold">+ เพิ่มการ์ด</button>
+            <div id="showcaseItemsAdmin" class="flex flex-col gap-2"></div>
+          </div>
+          <button onclick="saveShowcaseConfig()" class="self-start px-4 py-2 bg-pink-600 hover:bg-pink-500 text-white rounded-lg text-sm font-semibold">💾 บันทึกหน้าโปรโมต</button>
+        </div>
+
+        <!-- ส่วนที่ 4.3: แก้ไขหน้าชำระเงิน (Payment) -->
+        <div id="paymentEditor" class="bg-slate-900/70 p-5 rounded-xl border border-teal-500/30 flex flex-col gap-3">
+          <h3 class="text-sm font-bold text-teal-400">💳 แก้ไขหน้าชำระเงิน (เลขบัญชี / พร้อมเพย์ / QR)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <input type="text" id="payAmountInput" placeholder="ยอดชำระ (เช่น 150 บาท)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            <input type="text" id="payBankNameInput" placeholder="ชื่อธนาคาร" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            <input type="text" id="payAccountNumberInput" placeholder="เลขบัญชี" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            <input type="text" id="payAccountNameInput" placeholder="ชื่อบัญชี" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            <input type="text" id="payPromptpayInput" placeholder="เบอร์พร้อมเพย์ (ไม่ใส่ก็ได้)" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+            <input type="text" id="payQrInput" placeholder="ลิงก์รูป QR Code" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+          </div>
+          <textarea id="payNoteInput" rows="3" placeholder="ข้อความแนะนำการชำระเงิน" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+          <button onclick="savePaymentConfig()" class="self-start px-4 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-lg text-sm font-semibold">💾 บันทึกหน้าชำระเงิน</button>
+        </div>
+
         <!-- ส่วนที่ 5: สร้างและแก้ไขหน้าต่างใหม่ในเว็บ -->
         <div class="bg-slate-900/70 p-5 rounded-xl border border-emerald-500/30 space-y-4">
           <h3 class="text-sm font-bold text-emerald-400">📄 สร้าง / แก้ไขหน้าต่างใหม่ในเว็บไซต์</h3>
@@ -253,6 +386,32 @@
     let currentUserId = "";
     let currentTab = "register";
     let currentCustomPageId = "";
+
+    const DEFAULT_LORE = {
+      title: "ตำนานแห่ง 𝓦.𝓤.𝓚 ⱽ·ᴸ·ˢ",
+      subtitle: "เรื่องราวของโลกที่คุณกำลังจะก้าวเข้าไป",
+      image: "",
+      content: "ทีมงานกำลังเตรียมเนื้อเรื่อง โปรดติดตามเร็ว ๆ นี้"
+    };
+    const DEFAULT_SHOWCASE = {
+      title: "ข่าวสารและโปรโมต",
+      description: "กิจกรรม อีเวนต์ และไฮไลต์ล่าสุดของโปรเจกต์",
+      items: []
+    };
+    const DEFAULT_PAYMENT = {
+      amount: "",
+      bankName: "",
+      accountNumber: "",
+      accountName: "",
+      promptpay: "",
+      qrImage: "",
+      note: "โอนเงินตามยอดที่กำหนด แล้วแนบสลิปในฟอร์มด้านข้างเพื่อแจ้งทีมงาน"
+    };
+    let loreConfig = { ...DEFAULT_LORE };
+    let showcaseConfig = { ...DEFAULT_SHOWCASE };
+    let paymentConfig = { ...DEFAULT_PAYMENT };
+    let showcaseDraftItems = [];
+    const dirtyEditors = { lore: false, showcase: false, payment: false };
 
     let ytPlayer = null;
     let isPlayerReady = false;
@@ -339,7 +498,7 @@
 
     function showTab(tabName) {
       currentTab = tabName;
-      ['register', 'queue', 'admin', 'custom-page'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
+      ['register', 'queue', 'lore', 'showcase', 'payment', 'admin', 'custom-page'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
       document.getElementById('tab-' + tabName).classList.remove('hidden');
       if (tabName === 'queue' || tabName === 'admin') loadData();
     }
@@ -384,6 +543,9 @@
           if (json.config.theme_config) {
             applyTheme(JSON.parse(json.config.theme_config));
           }
+          if (json.config.lore_config) loreConfig = { ...DEFAULT_LORE, ...safeParse(json.config.lore_config, {}) };
+          if (json.config.showcase_config) showcaseConfig = { ...DEFAULT_SHOWCASE, ...safeParse(json.config.showcase_config, {}) };
+          if (json.config.payment_config) paymentConfig = { ...DEFAULT_PAYMENT, ...safeParse(json.config.payment_config, {}) };
           if (json.config.yt_title) {
             currentMusicTitle = json.config.yt_title;
             document.getElementById('musicTitleDisplay').innerText = currentMusicTitle;
@@ -399,10 +561,12 @@
         }
 
         renderNavPages();
+        renderMainPages();
         filterQueue();
         if (currentUserId) {
           renderAdminManagement();
           renderAdminList(allApplicants);
+          fillMainPageEditors();
         }
         if (manual) showToast("🔄 ซิงค์ข้อมูลล่าสุดเรียบร้อย");
       } catch (err) { console.error(err); }
@@ -484,6 +648,7 @@
         if (inputId !== CEO_ID) document.getElementById('ceoAdminManager').classList.add('hidden');
         renderAdminManagement();
         renderAdminList(allApplicants);
+        fillMainPageEditors(true);
         showToast("🔓 เข้าสู่ระบบหลังบ้านสำเร็จ");
       } else {
         showToast("❌ Discord ID นี้ไม่มีสิทธิ์เข้าถึงระบบหลังบ้าน");
@@ -665,6 +830,262 @@
       await updateApplicant(rowNumber, "จ่ายค่าเทอม 1 แล้ว", discordId, discordName, charName, "server_payment", "");
     }
 
+    // ===== หน้าเมนูหลัก: Lore / Showcase / Payment =====
+    function safeParse(value, fallback) {
+      try { return typeof value === 'string' ? JSON.parse(value) : (value || fallback); }
+      catch { return fallback; }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function safeUrl(url) {
+      const u = String(url || '').trim();
+      return /^https?:\/\//i.test(u) ? u : '';
+    }
+
+    function setImage(el, url) {
+      const src = safeUrl(url);
+      if (src) { if (el.getAttribute('src') !== src) el.src = src; el.classList.remove('hidden'); }
+      else { el.removeAttribute('src'); el.classList.add('hidden'); }
+    }
+
+    function renderMainPages() {
+      document.getElementById('loreTitle').innerText = loreConfig.title || '';
+      document.getElementById('loreSubtitle').innerText = loreConfig.subtitle || '';
+      document.getElementById('loreContent').innerText = loreConfig.content || '';
+      setImage(document.getElementById('loreCover'), loreConfig.image);
+
+      document.getElementById('showcaseTitle').innerText = showcaseConfig.title || '';
+      document.getElementById('showcaseDesc').innerText = showcaseConfig.description || '';
+      const items = Array.isArray(showcaseConfig.items) ? showcaseConfig.items : [];
+      document.getElementById('showcaseGrid').innerHTML = items.length === 0
+        ? `<p class="text-slate-400 text-sm md:col-span-2 text-center py-6">ยังไม่มีรายการโปรโมต</p>`
+        : items.map(it => {
+            const img = safeUrl(it.image);
+            const link = safeUrl(it.link);
+            return `
+              <article class="bg-slate-950/80 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+                ${img ? `<img src="${escapeHtml(img)}" alt="${escapeHtml(it.title)}" class="w-full aspect-video object-cover" loading="lazy">` : ''}
+                <div class="p-4 flex flex-col gap-2 flex-grow">
+                  <h3 class="font-bold text-white text-lg text-balance">${escapeHtml(it.title)}</h3>
+                  <p class="text-sm text-slate-400 leading-relaxed whitespace-pre-line flex-grow">${escapeHtml(it.caption)}</p>
+                  ${link ? `<a href="${escapeHtml(link)}" target="_blank" rel="noopener noreferrer" class="self-start mt-1 px-3 py-1.5 accent-bg hover:opacity-90 text-white rounded-lg text-xs font-semibold">ดูรายละเอียด</a>` : ''}
+                </div>
+              </article>`;
+          }).join('');
+
+      const p = paymentConfig;
+      document.getElementById('payAmount').innerText = p.amount || '-';
+      document.getElementById('payBankName').innerText = p.bankName || '-';
+      document.getElementById('payAccountNumber').innerText = p.accountNumber || '-';
+      document.getElementById('payAccountName').innerText = p.accountName || '-';
+      document.getElementById('payPromptpay').innerText = p.promptpay || '';
+      document.getElementById('payPromptpayRow').classList.toggle('hidden', !p.promptpay);
+      document.getElementById('payNote').innerText = p.note || '';
+      setImage(document.getElementById('payQr'), p.qrImage);
+    }
+
+    function setInputValue(id, value) {
+      const el = document.getElementById(id);
+      if (document.activeElement !== el) el.value = value || '';
+    }
+
+    function fillMainPageEditors(force = false) {
+      if (force || !dirtyEditors.lore) {
+        setInputValue('loreTitleInput', loreConfig.title);
+        setInputValue('loreSubtitleInput', loreConfig.subtitle);
+        setInputValue('loreImageInput', loreConfig.image);
+        setInputValue('loreContentInput', loreConfig.content);
+        dirtyEditors.lore = false;
+      }
+      if (force || !dirtyEditors.showcase) {
+        setInputValue('showcaseTitleInput', showcaseConfig.title);
+        setInputValue('showcaseDescInput', showcaseConfig.description);
+        showcaseDraftItems = (Array.isArray(showcaseConfig.items) ? showcaseConfig.items : []).map(i => ({ ...i }));
+        renderShowcaseAdminItems();
+        dirtyEditors.showcase = false;
+      }
+      if (force || !dirtyEditors.payment) {
+        setInputValue('payAmountInput', paymentConfig.amount);
+        setInputValue('payBankNameInput', paymentConfig.bankName);
+        setInputValue('payAccountNumberInput', paymentConfig.accountNumber);
+        setInputValue('payAccountNameInput', paymentConfig.accountName);
+        setInputValue('payPromptpayInput', paymentConfig.promptpay);
+        setInputValue('payQrInput', paymentConfig.qrImage);
+        setInputValue('payNoteInput', paymentConfig.note);
+        dirtyEditors.payment = false;
+      }
+    }
+
+    [['loreEditor', 'lore'], ['showcaseEditor', 'showcase'], ['paymentEditor', 'payment']].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', () => { dirtyEditors[key] = true; });
+    });
+
+    async function saveLoreConfig() {
+      loreConfig = {
+        title: document.getElementById('loreTitleInput').value.trim(),
+        subtitle: document.getElementById('loreSubtitleInput').value.trim(),
+        image: document.getElementById('loreImageInput').value.trim(),
+        content: document.getElementById('loreContentInput').value
+      };
+      dirtyEditors.lore = false;
+      renderMainPages();
+      await saveConfigToSheet("lore_config", JSON.stringify(loreConfig));
+      showToast("📖 บันทึกหน้าเนื้อเรื่องเรียบร้อย");
+    }
+
+    function renderShowcaseAdminItems() {
+      document.getElementById('showcaseItemsAdmin').innerHTML = showcaseDraftItems.map(it => `
+        <div class="flex justify-between items-center gap-3 bg-slate-950 px-3 py-2 rounded-lg text-xs border border-slate-800">
+          <span class="truncate">การ์ด: <strong class="text-pink-300">${escapeHtml(it.title)}</strong></span>
+          <button onclick="removeShowcaseItem('${escapeHtml(it.id)}')" class="text-rose-400 shrink-0">ลบ</button>
+        </div>
+      `).join('');
+    }
+
+    function addShowcaseItem() {
+      const title = document.getElementById('scItemTitleInput').value.trim();
+      if (!title) return showToast("⚠️ กรุณากรอกชื่อการ์ด");
+      showcaseDraftItems.push({
+        id: "sc_" + Date.now(),
+        title,
+        image: document.getElementById('scItemImageInput').value.trim(),
+        caption: document.getElementById('scItemCaptionInput').value.trim(),
+        link: document.getElementById('scItemLinkInput').value.trim()
+      });
+      ['scItemTitleInput', 'scItemImageInput', 'scItemCaptionInput', 'scItemLinkInput'].forEach(id => document.getElementById(id).value = '');
+      dirtyEditors.showcase = true;
+      renderShowcaseAdminItems();
+      showToast("➕ เพิ่มการ์ดแล้ว กด 'บันทึกหน้าโปรโมต' เพื่อเผยแพร่");
+    }
+
+    function removeShowcaseItem(id) {
+      showcaseDraftItems = showcaseDraftItems.filter(i => i.id !== id);
+      dirtyEditors.showcase = true;
+      renderShowcaseAdminItems();
+    }
+
+    async function saveShowcaseConfig() {
+      showcaseConfig = {
+        title: document.getElementById('showcaseTitleInput').value.trim(),
+        description: document.getElementById('showcaseDescInput').value,
+        items: showcaseDraftItems.map(i => ({ ...i }))
+      };
+      dirtyEditors.showcase = false;
+      renderMainPages();
+      await saveConfigToSheet("showcase_config", JSON.stringify(showcaseConfig));
+      showToast("📣 บันทึกหน้าโปรโมตเรียบร้อย");
+    }
+
+    async function savePaymentConfig() {
+      paymentConfig = {
+        amount: document.getElementById('payAmountInput').value.trim(),
+        bankName: document.getElementById('payBankNameInput').value.trim(),
+        accountNumber: document.getElementById('payAccountNumberInput').value.trim(),
+        accountName: document.getElementById('payAccountNameInput').value.trim(),
+        promptpay: document.getElementById('payPromptpayInput').value.trim(),
+        qrImage: document.getElementById('payQrInput').value.trim(),
+        note: document.getElementById('payNoteInput').value
+      };
+      dirtyEditors.payment = false;
+      renderMainPages();
+      await saveConfigToSheet("payment_config", JSON.stringify(paymentConfig));
+      showToast("💳 บันทึกข้อมูลการชำระเงินเรียบร้อย");
+    }
+
+    async function copyText(elId) {
+      const text = document.getElementById(elId).innerText.trim();
+      if (!text || text === '-') return;
+      try { await navigator.clipboard.writeText(text); showToast("📋 คัดลอกแล้ว: " + text); }
+      catch { showToast("❌ คัดลอกไม่สำเร็จ"); }
+    }
+
+    // ===== ระบบแจ้งโอนเงินและแนบสลิป -> Discord =====
+    const MAX_SLIP_SOURCE_BYTES = 10 * 1024 * 1024;
+    const MAX_SLIP_DATAURL_CHARS = 3_500_000;
+
+    function loadImageFromFile(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("ไม่สามารถอ่านไฟล์รูปภาพได้")); };
+        img.src = url;
+      });
+    }
+
+    // ย่อขนาดสลิปก่อนส่ง เพื่อไม่ให้เกินขีดจำกัดขนาด request ของ Vercel (~4.5MB)
+    async function compressSlip(file) {
+      const img = await loadImageFromFile(file);
+      let maxDim = 1600;
+      let quality = 0.85;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+        if (dataUrl.length <= MAX_SLIP_DATAURL_CHARS) return dataUrl;
+        maxDim = Math.round(maxDim * 0.8);
+        quality = Math.max(0.5, quality - 0.1);
+      }
+      throw new Error("ไฟล์สลิปใหญ่เกินไป กรุณาลองใช้รูปที่เล็กลง");
+    }
+
+    document.getElementById('slip_file').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      const preview = document.getElementById('slipPreview');
+      if (preview.dataset.url) URL.revokeObjectURL(preview.dataset.url);
+      if (!file) { preview.classList.add('hidden'); preview.removeAttribute('src'); return; }
+      const url = URL.createObjectURL(file);
+      preview.dataset.url = url;
+      preview.src = url;
+      preview.classList.remove('hidden');
+    });
+
+    document.getElementById('slipForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const discordId = document.getElementById('slip_discord_id').value.trim();
+      const characterName = document.getElementById('slip_character_name').value.trim();
+      const file = document.getElementById('slip_file').files[0];
+
+      if (!/^\d{17,20}$/.test(discordId)) return showToast("⚠️ Discord ID ต้องเป็นตัวเลข 17-20 หลัก");
+      if (!characterName) return showToast("⚠️ กรุณากรอกชื่อตัวละคร");
+      if (!file) return showToast("⚠️ กรุณาแนบรูปสลิปโอนเงิน");
+      if (!/^image\/(png|jpe?g|webp)$/i.test(file.type)) return showToast("⚠️ รองรับเฉพาะไฟล์ JPG, PNG, WEBP");
+      if (file.size > MAX_SLIP_SOURCE_BYTES) return showToast("⚠️ ไฟล์ต้องมีขนาดไม่เกิน 10MB");
+
+      const btn = document.getElementById('slipSubmitBtn');
+      btn.disabled = true;
+      btn.innerText = "กำลังส่งสลิป...";
+      try {
+        const slipImage = await compressSlip(file);
+        const res = await fetch("/api/send-dm", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "payment_slip", discordId, characterName, slipImage })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.success) throw new Error(data.error || "ส่งสลิปไม่สำเร็จ");
+
+        showToast("✅ แจ้งโอนเงินเรียบร้อย ทีมงานได้รับสลิปแล้ว!");
+        document.getElementById('slipForm').reset();
+        document.getElementById('slip_file').dispatchEvent(new Event('change'));
+      } catch (err) {
+        showToast("❌ " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "ยืนยันการแจ้งโอนเงิน";
+      }
+    });
+
+    renderMainPages();
     loadData();
     setInterval(() => loadData(false), 10000);
   </script>
